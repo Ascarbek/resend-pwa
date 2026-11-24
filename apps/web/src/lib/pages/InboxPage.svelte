@@ -39,8 +39,11 @@
 	<main class="min-h-0 flex-1 overflow-y-auto overscroll-contain">
 		<div class="pb-28">
 			{#each inbox.groups as group (group.label)}
-				<section in:fade={{ duration: inbox.duration }}>
-					<div class="flex items-center gap-3 px-5 pt-5 pb-1">
+				<section>
+					<div
+						class="flex items-center gap-3 px-5 pt-5 pb-1"
+						in:fade|global={{ duration: inbox.duration }}
+					>
 						<h2 class="shrink-0 text-xs font-semibold tracking-[0.2em] text-stone-500 uppercase">
 							{group.label}
 						</h2>
@@ -48,7 +51,10 @@
 					</div>
 					<ul>
 						{#each group.emails as email (email.id)}
-							<li class="flex gap-3 px-5 py-4" in:fly={{ y: 8, duration: inbox.duration }}>
+							<li
+								class="flex gap-3 px-5 py-4"
+								in:fly|global={{ y: 12, duration: inbox.duration * 1.5, delay: email.delay }}
+							>
 								<div
 									class="flex size-11 shrink-0 items-center justify-center rounded-full border border-stone-700 bg-stone-800 text-sm font-semibold text-stone-300"
 								>

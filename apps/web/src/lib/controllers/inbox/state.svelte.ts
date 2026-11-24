@@ -6,6 +6,8 @@ export type InboxState = {
 	hasMore: boolean;
 	loading: boolean;
 	error: string;
+	/** Index of the first email of the latest loaded page; rows stagger in from here. */
+	batchStart: number;
 };
 
 export function createInboxState(initial: Partial<InboxState> = {}): InboxState {
@@ -14,6 +16,7 @@ export function createInboxState(initial: Partial<InboxState> = {}): InboxState 
 		hasMore: true,
 		loading: false,
 		error: '',
+		batchStart: 0,
 		...initial
 	});
 	return state;

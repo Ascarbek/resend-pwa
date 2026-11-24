@@ -22,6 +22,7 @@ export function createLoadMore(state: InboxState) {
 			if (!inbox || !state.hasMore) return;
 			const page = await listEmails(inbox.id, state.emails.at(-1)?.id);
 			const seen = new Set(state.emails.map((email) => email.id));
+			state.batchStart = state.emails.length;
 			state.emails.push(...page.emails.filter((email) => !seen.has(email.id)));
 			state.hasMore = page.has_more;
 		} catch (err) {

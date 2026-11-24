@@ -10,7 +10,17 @@ import { createInfiniteScroll } from './actions/infiniteScroll.ts';
 import { createLoadMore } from './actions/loadMore.ts';
 import { createInboxState, type InboxState } from './state.svelte.ts';
 
-export type InboxRow = EmailSummary & { name: string; initials: string; date: Date; time: string };
+export type InboxRow = EmailSummary & {
+	name: string;
+	initials: string;
+	date: Date;
+	time: string;
+	/** Intro delay (ms): rows of a newly loaded page stagger in one after another. */
+	delay: number;
+};
+
+const STAGGER_MS = 30;
+const STAGGER_MAX_STEPS = 12;
 export type InboxGroup = { label: string; emails: InboxRow[] };
 
 /**
@@ -24,11 +34,19 @@ export function createInboxController(initial?: Partial<InboxState>) {
 	const duration = $derived(prefersReducedMotion.current ? 0 : 200);
 
 	const rows = $derived(
-		state.emails.map<InboxRow>((email) => {
+		state.emails.map<InboxRow>((email, index) => {
 			// Thread lists carry only the bare address (no display name), so show it in full.
 			const name = email.from;
 			const date = parseDate(email.created_at);
-			return { ...email, name, initials: initials(senderName(email.from)), date, time: time(date) };
+			const step = Math.min(Math.max(index - state.batchStart, 0), STAGGER_MAX_STEPS);
+			return {
+				...email,
+				name,
+				initials: initials(senderName(email.from)),
+				date,
+				time: time(date),
+				delay: duration ? step * STAGGER_MS : 0
+			};
 		})
 	);
 
