@@ -7,11 +7,12 @@ export type LoginState = {
 };
 
 export function createLoginState(initial: Partial<LoginState> = {}): LoginState {
-	return $state<LoginState>({
+	const state = $state<LoginState>({
 		token: '',
 		visible: false,
 		checking: false,
 		error: '',
 		...initial
 	});
+	return state;
 }

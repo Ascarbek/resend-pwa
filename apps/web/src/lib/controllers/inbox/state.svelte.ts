@@ -9,11 +9,12 @@ export type InboxState = {
 };
 
 export function createInboxState(initial: Partial<InboxState> = {}): InboxState {
-	return $state<InboxState>({
+	const state = $state<InboxState>({
 		emails: [],
 		hasMore: true,
 		loading: false,
 		error: '',
 		...initial
 	});
+	return state;
 }
