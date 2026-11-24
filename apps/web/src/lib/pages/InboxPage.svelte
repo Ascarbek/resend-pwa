@@ -20,8 +20,10 @@
 		class="flex shrink-0 items-end justify-between px-5 pt-[max(env(safe-area-inset-top),1rem)] pb-4"
 	>
 		<div class="min-w-0">
-			<p class="mb-1.5 truncate text-xs font-medium tracking-wider text-stone-500">
-				support@serpin.app
+			<p class="mb-1.5 h-4 truncate text-xs font-medium tracking-wider text-stone-500">
+				{#key inbox.inbox?.email_address}
+					<span in:fade={{ duration: inbox.duration }}>{inbox.inbox?.email_address ?? ''}</span>
+				{/key}
 			</p>
 			<h1 class="text-4xl font-bold tracking-tight text-white">Inbox</h1>
 		</div>

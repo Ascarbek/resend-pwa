@@ -1,5 +1,6 @@
 import { prefersReducedMotion } from 'svelte/motion';
 import type { EmailSummary } from '#lib/api/emails.ts';
+import { currentInbox } from '#lib/stores/inbox.svelte.ts';
 import { dayLabel } from '#lib/utils/dayLabel.ts';
 import { initials } from '#lib/utils/initials.ts';
 import { parseDate } from '#lib/utils/parseDate.ts';
@@ -42,6 +43,10 @@ export function createInboxController(initial?: Partial<InboxState>) {
 	);
 
 	return {
+		/** The inbox being shown; null until the first load picks one. */
+		get inbox() {
+			return currentInbox.value;
+		},
 		get emails() {
 			return state.emails;
 		},
