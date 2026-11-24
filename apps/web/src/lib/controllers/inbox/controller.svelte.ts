@@ -25,9 +25,10 @@ export function createInboxController(initial?: Partial<InboxState>) {
 
 	const rows = $derived(
 		state.emails.map<InboxRow>((email) => {
-			const name = senderName(email.from);
+			// Thread lists carry only the bare address (no display name), so show it in full.
+			const name = email.from;
 			const date = parseDate(email.created_at);
-			return { ...email, name, initials: initials(name), date, time: time(date) };
+			return { ...email, name, initials: initials(senderName(email.from)), date, time: time(date) };
 		})
 	);
 
