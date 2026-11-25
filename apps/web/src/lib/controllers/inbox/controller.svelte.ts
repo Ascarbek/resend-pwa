@@ -8,6 +8,7 @@ import { senderName } from '#lib/utils/senderName.ts';
 import { time } from '#lib/utils/time.ts';
 import { createInfiniteScroll } from './actions/infiniteScroll.ts';
 import { createLoadMore } from './actions/loadMore.ts';
+import { createOpenThread } from './actions/openThread.ts';
 import { createInboxState, type InboxState } from './state.svelte.ts';
 
 export type InboxRow = EmailSummary & {
@@ -85,6 +86,7 @@ export function createInboxController(initial?: Partial<InboxState>) {
 			return groups;
 		},
 		loadMore: createLoadMore(state),
-		infiniteScroll: createInfiniteScroll(state)
+		infiniteScroll: createInfiniteScroll(state),
+		openThread: createOpenThread()
 	};
 }

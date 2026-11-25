@@ -21,3 +21,9 @@ export function listEmails(inboxId: string, after?: string, limit = 50): Promise
 	if (after) params.set('after', after);
 	return api<EmailPage>(`/emails?${params}`);
 }
+
+/** A thread's messages plus its newest inbound email, raw from Resend (shape not pinned down yet). */
+export function getThread(inboxId: string, threadId: string): Promise<unknown> {
+	const params = new URLSearchParams({ inbox: inboxId });
+	return api(`/threads/${encodeURIComponent(threadId)}?${params}`);
+}

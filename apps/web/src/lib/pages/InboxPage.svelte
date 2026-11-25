@@ -51,29 +51,32 @@
 					</div>
 					<ul>
 						{#each group.emails as email (email.id)}
-							<li
-								class="flex gap-3 px-5 py-4"
-								in:fly|global={{ y: 12, duration: inbox.duration * 1.5, delay: email.delay }}
-							>
-								<div
-									class="flex size-11 shrink-0 items-center justify-center rounded-full border border-stone-700 bg-stone-800 text-sm font-semibold text-stone-300"
+							<li in:fly|global={{ y: 12, duration: inbox.duration * 1.5, delay: email.delay }}>
+								<button
+									type="button"
+									class="flex w-full gap-3 px-5 py-4 text-left"
+									onclick={() => inbox.openThread(email.id)}
 								>
-									{email.initials}
-								</div>
-								<div class="min-w-0 flex-1">
-									<div class="flex items-baseline justify-between gap-3">
-										<p class="truncate text-[15px] font-semibold text-white">{email.name}</p>
-										<time
-											datetime={email.date.toISOString()}
-											class="shrink-0 text-xs text-stone-500"
-										>
-											{email.time}
-										</time>
+									<div
+										class="flex size-11 shrink-0 items-center justify-center rounded-full border border-stone-700 bg-stone-800 text-sm font-semibold text-stone-300"
+									>
+										{email.initials}
 									</div>
-									<p class="truncate text-sm text-stone-300">
-										{email.subject || '(no subject)'}
-									</p>
-								</div>
+									<div class="min-w-0 flex-1">
+										<div class="flex items-baseline justify-between gap-3">
+											<p class="truncate text-[15px] font-semibold text-white">{email.name}</p>
+											<time
+												datetime={email.date.toISOString()}
+												class="shrink-0 text-xs text-stone-500"
+											>
+												{email.time}
+											</time>
+										</div>
+										<p class="truncate text-sm text-stone-300">
+											{email.subject || '(no subject)'}
+										</p>
+									</div>
+								</button>
 							</li>
 						{/each}
 					</ul>
