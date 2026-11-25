@@ -9,6 +9,25 @@
 }
 
 @layer base {
+	/*
+	 * App-like feel: no text selection or iOS long-press callout by default (long-press is
+	 * reserved for row actions). Set on the root rather than `*` so `select-text` on a container
+	 * re-enables selection for everything inside it.
+	 */
+	html {
+		-webkit-user-select: none;
+		user-select: none;
+		-webkit-touch-callout: none;
+	}
+
+	input,
+	textarea,
+	[contenteditable]:not([contenteditable='false']) {
+		-webkit-user-select: text;
+		user-select: text;
+		-webkit-touch-callout: default;
+	}
+
 	h1,
 	h2,
 	h3,
