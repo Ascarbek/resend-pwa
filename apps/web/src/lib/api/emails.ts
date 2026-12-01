@@ -22,8 +22,24 @@ export function listEmails(inboxId: string, after?: string, limit = 50): Promise
 	return api<EmailPage>(`/emails?${params}`);
 }
 
-/** A thread's messages plus its newest inbound email, raw from Resend (shape not pinned down yet). */
-export function getThread(inboxId: string, threadId: string): Promise<unknown> {
+export type ThreadMessage = {
+	id: string;
+	direction: 'inbound' | 'outbound';
+	/** Raw From header; may carry a display name (`Maya Chen <maya@example.com>`). */
+	from: string;
+	to: string[];
+	cc: string[];
+	subject: string;
+	text: string | null;
+	html: string | null;
+	received_at: string;
+	attachments: { id: string; filename: string | null; size: number | null }[];
+};
+
+/** A thread and its messages, oldest first. */
+export type Thread = { id: string; subject: string; messages: ThreadMessage[] };
+
+export function getThread(inboxId: string, threadId: string): Promise<Thread> {
 	const params = new URLSearchParams({ inbox: inboxId });
-	return api(`/threads/${encodeURIComponent(threadId)}?${params}`);
+	return api<Thread>(`/threads/${encodeURIComponent(threadId)}?${params}`);
 }

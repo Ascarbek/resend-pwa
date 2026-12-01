@@ -3,8 +3,7 @@ import { getResend } from '../resend/client.ts';
 import { resendError } from '../resend/errors.ts';
 
 /**
- * The messages of one inbox thread, plus the newest inbound message fetched separately with
- * `emails.receiving.get` (exploring which call carries the sender's display name).
+ * One inbox thread with its messages (oldest first, bodies included).
  * Path: `/api/threads/:id`. Query: `inbox` (inbox id, required).
  */
 export async function getThread(req: Request): Promise<Response> {
@@ -12,30 +11,27 @@ export async function getThread(req: Request): Promise<Response> {
 	const inboxId = new URL(req.url).searchParams.get('inbox');
 	if (!inboxId) return Response.json({ error: 'missing inbox' }, { status: 400 });
 
-	const resend = getResend();
-	const { data, error } = await resend.inboxes.threads.emails.list({
+	const { data, error } = await getResend().inboxes.threads.emails.list({
 		inboxId,
 		threadId,
 		limit: 100
 	});
 	if (error) return resendError(error);
 
-	const latestInbound = data.data
-		.filter((message) => message.direction === 'inbound')
-		.reduce<(typeof data.data)[number] | null>(
-			(latest, message) =>
-				!latest || Date.parse(message.received_at) > Date.parse(latest.received_at)
-					? message
-					: latest,
-			null
-		);
-	const received = latestInbound ? await resend.emails.receiving.get(latestInbound.id) : null;
+	const messages = data.data
+		.map((message) => ({
+			id: message.id,
+			direction: message.direction,
+			from: message.from,
+			to: message.to,
+			cc: message.cc,
+			subject: message.subject ?? '',
+			text: message.text,
+			html: message.html,
+			received_at: message.received_at,
+			attachments: message.attachments
+		}))
+		.sort((a, b) => Date.parse(a.received_at) - Date.parse(b.received_at));
 
-	// Passed through as-is for now; shape it once the thread view exists.
-	return Response.json({
-		thread: data,
-		latest_inbound_id: latestInbound?.id ?? null,
-		latest_inbound: received?.data ?? null,
-		latest_inbound_error: received?.error ?? null
-	});
+	return Response.json({ id: threadId, subject: messages[0]?.subject ?? '', messages });
 }

@@ -87,6 +87,6 @@ export function createInboxController(initial?: Partial<InboxState>) {
 		},
 		loadMore: createLoadMore(state),
 		infiniteScroll: createInfiniteScroll(state),
-		openThread: createOpenThread()
+		openThread: createOpenThread(() => duration)
 	};
 }

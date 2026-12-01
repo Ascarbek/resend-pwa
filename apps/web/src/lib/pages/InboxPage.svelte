@@ -3,6 +3,7 @@
 	import { fade, fly } from 'svelte/transition';
 	import MagnifyingGlassIcon from 'phosphor-svelte/lib/MagnifyingGlassIcon';
 	import PencilSimpleIcon from 'phosphor-svelte/lib/PencilSimpleIcon';
+	import EmailItem from '#lib/components/EmailItem.svelte';
 	import { createInboxController } from '#lib/controllers/inbox/controller.svelte.ts';
 
 	const inbox = createInboxController();
@@ -14,7 +15,7 @@
 	<title>Inbox</title>
 </svelte:head>
 
-<div class="flex h-dvh flex-col bg-stone-950 text-stone-100 antialiased">
+<div class="flex h-dvh flex-col bg-stone-950 text-stone-100 antialiased" data-inbox-screen>
 	<!-- Header -->
 	<header
 		class="flex shrink-0 items-end justify-between px-5 pt-[max(env(safe-area-inset-top),1rem)] pb-4"
@@ -36,7 +37,7 @@
 	</header>
 
 	<!-- Email list -->
-	<main class="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+	<main class="min-h-0 flex-1 overflow-y-auto overscroll-contain" data-scroll>
 		<div class="pb-28">
 			{#each inbox.groups as group (group.label)}
 				<section>
@@ -54,28 +55,10 @@
 							<li in:fly|global={{ y: 12, duration: inbox.duration * 1.5, delay: email.delay }}>
 								<button
 									type="button"
-									class="flex w-full gap-3 px-5 py-4 text-left"
-									onclick={() => inbox.openThread(email.id)}
+									class="block w-full"
+									onclick={(event) => inbox.openThread(email.id, email, event)}
 								>
-									<div
-										class="flex size-11 shrink-0 items-center justify-center rounded-full border border-stone-700 bg-stone-800 text-sm font-semibold text-stone-300"
-									>
-										{email.initials}
-									</div>
-									<div class="min-w-0 flex-1">
-										<div class="flex items-baseline justify-between gap-3">
-											<p class="truncate text-[15px] font-semibold text-white">{email.name}</p>
-											<time
-												datetime={email.date.toISOString()}
-												class="shrink-0 text-xs text-stone-500"
-											>
-												{email.time}
-											</time>
-										</div>
-										<p class="truncate text-sm text-stone-300">
-											{email.subject || '(no subject)'}
-										</p>
-									</div>
+									<EmailItem heading={email} />
 								</button>
 							</li>
 						{/each}

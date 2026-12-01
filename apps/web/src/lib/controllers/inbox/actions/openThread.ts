@@ -1,23 +1,29 @@
-import { getThread } from '#lib/api/emails.ts';
-import { currentInbox } from '#lib/stores/inbox.svelte.ts';
+import { tick } from 'svelte';
+import { goto } from '$app/navigation';
+import { resolve } from '$app/paths';
+import {
+	cloneForHandoff,
+	dropHandoff,
+	setHandoff,
+	type EmailHeading
+} from '#lib/transitions/threadHandoff.ts';
 
-/** Fetches the tapped thread and logs everything. Temporary until the thread view exists. */
-export function createOpenThread() {
-	return async function openThread(threadId: string): Promise<void> {
-		const inbox = currentInbox.value;
-		if (!inbox) return;
+/**
+ * Opens a thread from a tapped row. With motion on, the row and the inbox screen are copied into
+ * overlays first; the thread page animates them away (see the thread controller's `hero`).
+ */
+export function createOpenThread(duration: () => number) {
+	return async function openThread(threadId: string, heading: EmailHeading, event: Event) {
+		const row = event.currentTarget as HTMLElement;
+		const screen = row.closest<HTMLElement>('[data-inbox-screen]');
+		const clones = duration() && screen ? cloneForHandoff(screen, row) : undefined;
+		setHandoff({ threadId, heading, clones });
 		try {
-			const res = (await getThread(inbox.id, threadId)) as {
-				thread: unknown;
-				latest_inbound: unknown;
-				latest_inbound_error: unknown;
-			};
-			console.log('thread', threadId, res);
-			console.log('thread messages (inboxes.threads.emails.list)', res.thread);
-			console.log('latest inbound (emails.receiving.get)', res.latest_inbound);
-			if (res.latest_inbound_error) console.error('receiving.get failed', res.latest_inbound_error);
-		} catch (err) {
-			console.error('Couldn’t load thread', threadId, err);
+			await goto(resolve('/inbox/[id]', { id: threadId }));
+			await tick();
+		} finally {
+			// Still pending means the thread page never mounted: don't leave the overlay behind.
+			dropHandoff(threadId);
 		}
 	};
 }
